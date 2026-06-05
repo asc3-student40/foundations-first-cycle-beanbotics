@@ -7,7 +7,7 @@ FastAPI application serving the BeanBotics coffee ordering system.
 from dataclasses import asdict
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel
 from pathlib import Path
 
@@ -16,6 +16,16 @@ from backend.services.orders import OrderService
 
 
 app = FastAPI(title="BeanBotics", version="0.1.0")
+
+
+@app.middleware("http")
+async def disable_frontend_cache(request, call_next):
+    response = await call_next(request)
+    if request.url.path == "/" or request.url.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+    return response
 
 # Initialize services
 menu_service = MenuService()
@@ -37,7 +47,24 @@ class OrderRequest(BaseModel):
 
 @app.get("/")
 async def root():
-    return FileResponse(str(frontend_dir / "index.html"))
+    index_path = frontend_dir / "index.html"
+    style_path = frontend_dir / "style.css"
+    script_path = frontend_dir / "script.js"
+
+    html = index_path.read_text(encoding="utf-8")
+    style_version = int(style_path.stat().st_mtime)
+    script_version = int(script_path.stat().st_mtime)
+
+    html = html.replace(
+        '/static/style.css',
+        f'/static/style.css?v={style_version}',
+    )
+    html = html.replace(
+        '/static/script.js',
+        f'/static/script.js?v={script_version}',
+    )
+
+    return HTMLResponse(content=html)
 
 
 @app.get("/api/menu")

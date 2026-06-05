@@ -18,6 +18,6 @@
 
 ## 4. Verification
 
-- [ ] 4.1 Manually test small/medium/large selection flows to confirm price updates correctly.
-- [ ] 4.2 Manually test successful order placement and confirm selected size is sent.
-- [ ] 4.3 Manually test invalid/no-size scenarios to confirm submission is blocked with user feedback.
+- [x] 4.1 Manually test small/medium/large selection flows to confirm price updates correctly.
+- [x] 4.2 Manually test successful order placement and confirm selected size is sent.
+- [x] 4.3 Manually test invalid/no-size scenarios to confirm submission is blocked with user feedback.
